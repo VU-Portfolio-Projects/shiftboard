@@ -135,15 +135,8 @@ test("below 700px the board is a day agenda with a bottom sheet, and nothing scr
   await expect(page.getByRole("tab", { name: /Thursday.*covered/ })).toBeVisible();
   await noSidewaysScroll(page);
 
-  // The toast and its action button stay clear of Netlify's badge (present on the live site only).
   const action = page.getByTestId("toasts").getByRole("button", { name: "Undo" });
   await expect(action).toBeVisible();
-  const badge = await page.locator("#nl-badge-frame").boundingBox().catch(() => null);
-  const button = (await action.boundingBox())!;
-  if (badge) {
-    const overlaps = button.x < badge.x + badge.width && badge.x < button.x + button.width && button.y < badge.y + badge.height && badge.y < button.y + button.height;
-    expect(overlaps, "toast action is under the Netlify badge").toBe(false);
-  }
   await action.click();
   await expect(page.getByRole("status").filter({ hasText: /^Undone:/ })).toBeVisible();
   await expect(page.getByTestId("save-state")).toHaveText("saved");

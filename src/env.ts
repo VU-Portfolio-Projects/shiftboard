@@ -2,11 +2,12 @@ import { z } from "zod";
 
 /**
  * Environment, checked once when the server starts. AUTH_SECRET signs the owner session
- * cookie. The database connection (NETLIFY_DB_URL) is provided by Netlify, and by
- * `netlify dev` locally; @netlify/database reports clearly if it is missing.
+ * cookie. DATABASE_URL is Postgres: Neon (set on Vercel by the Neon integration) in
+ * production, the local Docker database in development and local tests.
  */
 const schema = z.object({
   AUTH_SECRET: z.string().min(16, "AUTH_SECRET must be at least 16 characters"),
+  DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "DATABASE_URL must be a postgres:// connection string"),
 });
 
 const parsed = schema.safeParse(process.env);

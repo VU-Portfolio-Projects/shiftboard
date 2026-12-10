@@ -40,7 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Local Netlify folder
+# leftovers from the old Netlify setup
 .netlify
 
 # test output

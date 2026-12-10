@@ -1,6 +1,6 @@
 /**
  * Writes the seed migration from db/seed-data.ts.
- * Run: pnpm exec tsx scripts/gen-seed-sql.ts > netlify/database/migrations/<stamp>_seed_pharmacy/migration.sql
+ * Run: pnpm exec tsx scripts/gen-seed-sql.ts > drizzle/<stamp>_seed_pharmacy/migration.sql
  * Every insert is idempotent, so applying it twice changes nothing.
  */
 import { SEED_BUSINESS, SEED_STAFF, SEED_TEMPLATES, SEED_WEEKS, seedAssignmentId } from "../db/seed-data";

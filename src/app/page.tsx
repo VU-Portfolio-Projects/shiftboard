@@ -119,7 +119,7 @@ export default function Home() {
 
       <footer className="flex flex-wrap justify-between gap-2 border-t border-line py-4 text-xs text-ink-2">
         <span>ShiftBoard is a portfolio project. Names and shifts are sample data.</span>
-        <span>Next.js, Server Actions, dnd-kit, Drizzle on Netlify Database.</span>
+        <span>Next.js, Server Actions, dnd-kit, Drizzle on Neon Postgres, hosted on Vercel.</span>
       </footer>
     </div>
   );
