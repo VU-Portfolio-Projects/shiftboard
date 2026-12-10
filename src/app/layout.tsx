@@ -25,10 +25,15 @@ const themeScript = `try{var t=localStorage.getItem("sb-theme");if(t==="light"||
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
-      <head>
+      {/*
+        No explicit <head>: Netlify injects a comment into it, and React then fails to hydrate
+        hand-written head children. The theme script runs first thing in <body> instead,
+        which is still before anything is painted.
+      */}
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
-      <body className="flex min-h-full flex-col">{children}</body>
+        {children}
+      </body>
     </html>
   );
 }

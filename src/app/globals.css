@@ -803,3 +803,12 @@ dialog::backdrop {
 .palette input:focus-visible {
   outline: none;
 }
+
+/*
+  Netlify's free plan adds a fixed badge (an iframe, about 197x64) at the bottom right of the
+  live site, and it takes taps. Lift the toasts above it, only when it is present. Dialogs and
+  the bottom sheet open in the top layer, so they already sit over it.
+*/
+body:has(#nl-badge-frame) .toasts {
+  bottom: 76px;
+}
