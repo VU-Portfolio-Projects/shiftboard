@@ -1,69 +1,126 @@
-import Image from "next/image";
+import { DemoButton } from "@/components/demo-button";
+import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const COVER = ["ok", "warn", "ok", "short", "ok", "ok"];
+const ROWS: { label: string; time: string; cells: { name: string; kind?: "bad" | "open" | "lift" }[] }[] = [
+  { label: "Morning", time: "7am–3pm", cells: [{ name: "Ravi" }, { name: "Anil" }, { name: "Ravi" }, { name: "Open", kind: "open" }, { name: "Sunitha" }, { name: "Farhan" }] },
+  { label: "Evening", time: "3pm–11pm", cells: [{ name: "Lakshmi" }, { name: "Ravi", kind: "bad" }, { name: "Meena" }, { name: "Lakshmi" }, { name: "Kiran", kind: "lift" }, { name: "Sunitha" }] },
+];
+
+const POINTS = [
+  ["Drag, don't type", "Pick a name up and drop it on a shift. Cells that work glow, cells that can't take that person grey out. Works with touch and with the keyboard alone."],
+  ["Rules checked as you go", "Double bookings, too little rest between a close and an open, weekly hour limits and empty slots show the moment they happen, in plain words."],
+  ["Undo anything, then publish", "Every move can be undone. When the week is right, publish: each staff member gets a private link with just their shifts, and can ask to swap."],
+] as const;
+
+const STEPS = [
+  "Open the demo pharmacy: 8 staff, a full week, one gap.",
+  "Drag Ravi to Tuesday evening. The rest-gap conflict appears.",
+  "Press Ctrl/Cmd+Z. He is back and the conflict is gone.",
+  "Press Ctrl/Cmd+K and type “assign Sunitha thu morning”. Gap filled.",
+  "Publish, then open a staff link on your phone.",
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
+    <div className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col px-4 sm:px-6">
+      <header className="flex items-center justify-between py-4">
+        <Logo />
+        <div className="flex items-center gap-1">
+          <a className="btn btn-quiet" href="/signin">
+            Owner sign in
           </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          <ThemeToggle />
         </div>
+      </header>
+
+      <main className="grid flex-1 content-start gap-12 pb-16 pt-6 sm:pt-12">
+        <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div className="grid gap-5">
+            <p className="mono text-xs font-medium uppercase tracking-widest text-ink-2">For pharmacies, clinics, restaurants and shops</p>
+            <h1 className="text-[clamp(2.1rem,6vw,3.4rem)] font-extrabold leading-[1.02] tracking-tight">
+              Weekly staff shifts you <span className="marked">drag</span>, not type.
+            </h1>
+            <p className="max-w-[46ch] text-[16px] text-ink-2">
+              ShiftBoard replaces the paper roster and the WhatsApp group. Build next week in a few minutes, see every clash before your staff do, and send each person their own schedule link.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <DemoButton large />
+              <span className="text-[13px] text-ink-2">No signup. You get your own copy of a seeded pharmacy.</span>
+            </div>
+          </div>
+
+          <div className="panel overflow-hidden p-3" aria-hidden="true">
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <b>Sri Balaji Pharmacy · week of 14 Dec</b>
+              <span className="badge badge-draft">Draft</span>
+            </div>
+            <div className="grid grid-cols-[3.6rem_repeat(6,minmax(0,1fr))] gap-1 text-[11px]">
+              <span />
+              {DAYS.map((d, i) => (
+                <div key={d} className="day-head !px-1" data-today={i === 1}>
+                  <span className="font-bold">{d}</span>
+                  <div className="cover" data-level={COVER[i]} />
+                </div>
+              ))}
+              {ROWS.map((row) => (
+                <div key={row.label} className="contents">
+                  <div className="grid content-center">
+                    <b>{row.label}</b>
+                    <span className="mono text-[9.5px] text-ink-2">{row.time}</span>
+                  </div>
+                  {row.cells.map((cell, i) => (
+                    <div key={i} className="cell !min-h-0 !p-1">
+                      {cell.kind === "open" ? (
+                        <div className="slot-open !px-1 !text-[10.5px]">Open</div>
+                      ) : (
+                        <div className={`chip chip-static !px-1 !text-[10.5px] ${cell.kind === "lift" ? "chip-lifted !w-auto" : ""}`} data-bad={cell.kind === "bad"}>
+                          <span className="chip-name">{cell.name}</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="conflict mt-2 !text-[11.5px]">
+              <b>Ravi, Tuesday</b>
+              <span>3pm–11pm shift ends 8 hours before the Wednesday 7am–3pm shift. Your rest rule is 10 hours.</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="grid gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-3" aria-label="What it does">
+          {POINTS.map(([title, body]) => (
+            <div key={title} className="grid content-start gap-1.5">
+              <h2 className="text-[15px] font-bold">{title}</h2>
+              <p className="text-[13.5px] text-ink-2">{body}</p>
+            </div>
+          ))}
+        </section>
+
+        <section className="grid gap-6 rounded-xl bg-mark p-5 text-mark-ink sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-7">
+          <div className="grid gap-3">
+            <h2 className="text-xl font-extrabold tracking-tight">Try it in 60 seconds</h2>
+            <ol className="grid gap-1.5 text-[14px]">
+              {STEPS.map((step, i) => (
+                <li key={step} className="flex gap-2.5">
+                  <span className="mono mt-px font-bold">{i + 1}</span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <DemoButton large label="Open the demo" variant="graphite" />
+        </section>
       </main>
+
+      <footer className="flex flex-wrap justify-between gap-2 border-t border-line py-4 text-xs text-ink-2">
+        <span>ShiftBoard is a portfolio project. Names and shifts are sample data.</span>
+        <span>Next.js, Server Actions, dnd-kit, Drizzle on Netlify Database.</span>
+      </footer>
     </div>
   );
 }
