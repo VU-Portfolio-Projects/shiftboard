@@ -2,7 +2,7 @@
 
 A week board for small shop owners: drag staff onto shifts, see double bookings and short rest as they happen, undo anything, then publish a personal schedule link to each person.
 
-**Live demo:** https://shiftboard-roster.netlify.app
+**Live demo:** moving to Vercel; the link is added here after the first production deploy.
 
 Press **Try the demo**. No signup: one click signs you in as the demo owner and gives you a private copy of a seeded pharmacy (Sri Balaji Pharmacy, 8 staff). If you prefer typing, the same account is `owner@sribalaji.example` / `shiftboard-demo`. Demo copies are deleted nightly.
 
@@ -44,9 +44,9 @@ ShiftBoard is the roster as a thing you move with your hands. The owner builds n
 
 **Times are wall-clock, with no timezone.** A shop runs in one place. Shifts are stored as `timestamp` without zone and handled as `YYYY-MM-DDTHH:mm` strings, so an overnight shift is simply one that ends on the next date and nothing shifts by an hour when a server is in another region.
 
-**Each visitor gets their own business.** The seeded pharmacy is a template row set. Signing in as the demo owner clones it, shifts its dates so the published week is this week and the draft week is next week, and ties the session to that copy. A scheduled function deletes copies after 36 hours.
+**Each visitor gets their own business.** The seeded pharmacy is a template row set. Signing in as the demo owner clones it, shifts its dates so the published week is this week and the draft week is next week, and ties the session to that copy. A Vercel schedule deletes copies after 36 hours.
 
-**Netlify Database with Drizzle.** Postgres attached to the site, migrations applied on deploy, no separate account. The seed is a generated, idempotent migration ([`scripts/gen-seed-sql.ts`](scripts/gen-seed-sql.ts)), and [`seed-data.test.ts`](db/seed-data.test.ts) proves the demo path against the real rules: exactly one gap, Ravi on Tuesday evening breaks rest and nothing else, Sunitha fills Thursday cleanly.
+**Neon Postgres with Drizzle, hosted on Vercel.** One small `pg` pool per server instance ([`src/server/db.ts`](src/server/db.ts)), handed to `attachDatabasePool` so Vercel Fluid Compute closes idle connections. Migrations live in [`drizzle/`](drizzle) and are applied with `drizzle-kit migrate` before a deploy, never from the build. The seed is a generated, idempotent migration ([`scripts/gen-seed-sql.ts`](scripts/gen-seed-sql.ts)), and [`seed-data.test.ts`](db/seed-data.test.ts) proves the demo path against the real rules: exactly one gap, Ravi on Tuesday evening breaks rest and nothing else, Sunitha fills Thursday cleanly.
 
 ## Architecture
 
@@ -60,7 +60,7 @@ ShiftBoard is the roster as a thing you move with your hands. The owner builds n
 | `/s/[staffToken]` | Public staff schedule. Cached by tag. No login. |
 | `/s/[staffToken]/opengraph-image` | The published week drawn as an image for WhatsApp previews. |
 | `src/proxy.ts` | Guards `/b/*`: no session goes to sign-in, another business goes to your own. |
-| `netlify/functions/clear-old-demos.mts` | Nightly scheduled function that deletes old demo copies. |
+| `/api/clear-old-demos` | Private function run by a Vercel schedule at 02:00 India time (`vercel.json`); deletes old demo copies. Only Vercel's scheduler can invoke it. |
 
 ```
  drag / resize / Cmd+K / undo
@@ -84,7 +84,7 @@ ShiftBoard is the roster as a thing you move with your hands. The owner builds n
 
 Data model (Drizzle, [`db/schema.ts`](db/schema.ts)): `businesses`, `staff` (role, weekly limit, link token), `shift_templates`, `shifts` (start, end, role, required headcount), `assignments`, `weeks` (draft or published, snapshot), `swaps` (asked, approved, declined).
 
-Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript strict with `noUncheckedIndexedAccess`, Tailwind 4 with the app's own tokens, dnd-kit, Auth.js, Zod, Drizzle on Netlify Database, Vitest, Playwright.
+Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript strict with `noUncheckedIndexedAccess`, Tailwind 4 with the app's own tokens, dnd-kit, Auth.js, Zod, Drizzle on Neon Postgres, Vercel (Fluid Compute, Schedules), Vitest, Playwright.
 
 ## UX details worth noticing
 
@@ -109,30 +109,27 @@ Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript strict wi
 
 ## Run locally
 
-Needs Node 24, pnpm and the Netlify CLI (`npm i -g netlify-cli`), logged in and linked to a site with Netlify Database.
+Needs Node 24, pnpm and Docker (or any Postgres 17).
 
 ```bash
 pnpm install
-echo "AUTH_SECRET=$(openssl rand -base64 32)" > .env.local
-netlify database migrations apply   # schema + seeded pharmacy, into the local dev database
-netlify dev                         # http://localhost:8891
+docker run -d --name shiftboard-pg -e POSTGRES_PASSWORD=local -e POSTGRES_DB=shiftboard -p 127.0.0.1:5442:5432 postgres:17
+# .env.development.local and .env.production.local (both git-ignored):
+#   DATABASE_URL=postgres://postgres:local@127.0.0.1:5442/shiftboard
+# plus AUTH_SECRET (32 random bytes) in .env.local, or pulled with `vercel env pull .env.local`
+node --env-file=.env.development.local node_modules/drizzle-kit/bin.cjs migrate   # schema + seeded pharmacy
+pnpm dev
 ```
 
 ```bash
 pnpm check        # lint, typecheck, unit tests, Playwright
 pnpm test         # unit tests only (rules, command parser, seed)
-pnpm test:e2e     # Playwright; starts `netlify dev` if it is not running
-E2E_BASE_URL=https://shiftboard-roster.netlify.app pnpm test:e2e   # same tests against the live site
+pnpm build && pnpm test:e2e   # Playwright against `next start` on port 3742 (local database)
+E2E_BASE_URL=<production URL> pnpm test:e2e   # same tests against the live site
 ```
 
-Deploy: stop `netlify dev`, then `netlify deploy --build --prod`. Migrations in `netlify/database/migrations` are applied on deploy.
+Deploy (the GitHub repo is not connected to Vercel, so pushes do not deploy): pass the checks above against a local production build, apply migrations to Neon with `DATABASE_URL` from `vercel env pull` (`pnpm db:migrate`), then `vercel deploy --prod`. `AUTH_SECRET` is set in the Vercel project; Auth.js trusts the host on Vercel, so no `AUTH_URL` is needed.
 
-Three things in the setup exist because deploys are made from a Windows laptop:
-
-- The production build uses webpack (`next build --webpack`): the Turbopack build creates symlinks the Netlify adapter cannot copy without admin rights.
-- Tailwind runs through PostCSS (`postcss.config.mjs`), so dev (Turbopack) and the webpack build share one CSS pipeline.
-- `@netlify/plugin-nextjs` is pinned and patched (`patches/`) so it can bundle `proxy.ts` from Windows paths.
-
-The local Netlify database is PGlite with a single shared session, so `transact()` in `src/server/db.ts` runs local transactions one at a time. Production is real Postgres with a row lock per business.
+The production build uses webpack (`next build --webpack`) and Tailwind runs through PostCSS (`postcss.config.mjs`), so dev (Turbopack) and the build share one CSS pipeline. `e2e/styles.spec.ts` fails if a build ships unstyled.
 
 Names, staff and shifts in the demo are sample data.

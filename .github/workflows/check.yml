@@ -19,5 +19,5 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      # The Playwright suite needs Netlify Database, so it runs locally (`pnpm check`)
+      # The Playwright suite needs a Postgres database, so it runs locally (`pnpm build && pnpm test:e2e`)
       # and against the live site (`E2E_BASE_URL=... pnpm test:e2e`), not here.
