@@ -6,7 +6,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+  metadataBase: new URL(process.env.VERCEL_ENV === "production" ? "https://shiftboard-roster.vercel.app" : process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3742"),
   title: { default: "ShiftBoard: weekly staff shifts you drag, not type", template: "%s · ShiftBoard" },
   description:
     "A week board for small shops. Drag people onto shifts, see double bookings and short rest as they happen, undo anything, then publish a personal link to each staff member.",

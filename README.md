@@ -2,7 +2,7 @@
 
 A week board for small shop owners: drag staff onto shifts, see double bookings and short rest as they happen, undo anything, then publish a personal schedule link to each person.
 
-**Live demo:** moving to Vercel; the link is added here after the first production deploy.
+**Live demo:** https://shiftboard-roster.vercel.app
 
 Press **Try the demo**. No signup: one click signs you in as the demo owner and gives you a private copy of a seeded pharmacy (Sri Balaji Pharmacy, 8 staff). If you prefer typing, the same account is `owner@sribalaji.example` / `shiftboard-demo`. Demo copies are deleted nightly.
 
@@ -125,7 +125,7 @@ pnpm dev
 pnpm check        # lint, typecheck, unit tests, Playwright
 pnpm test         # unit tests only (rules, command parser, seed)
 pnpm build && pnpm test:e2e   # Playwright against `next start` on port 3742 (local database)
-E2E_BASE_URL=<production URL> pnpm test:e2e   # same tests against the live site
+E2E_BASE_URL=https://shiftboard-roster.vercel.app pnpm test:e2e   # same tests against the live site
 ```
 
 Deploy (the GitHub repo is not connected to Vercel, so pushes do not deploy): pass the checks above against a local production build, apply migrations to Neon with `DATABASE_URL` from `vercel env pull` (`pnpm db:migrate`), then `vercel deploy --prod`. `AUTH_SECRET` is set in the Vercel project; Auth.js trusts the host on Vercel, so no `AUTH_URL` is needed.
