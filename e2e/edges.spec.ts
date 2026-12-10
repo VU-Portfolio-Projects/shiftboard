@@ -299,3 +299,29 @@ test("the published week renders as an Open Graph image", async ({ page, request
   expect((await image.body()).length).toBeGreaterThan(10_000);
   await expect(page).toHaveTitle("Ravi's shifts at Sri Balaji Pharmacy · ShiftBoard");
 });
+
+test("touch: press and hold a name, drag it onto a shift", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 820, height: 1180 }, hasTouch: true });
+  const page = await context.newPage();
+  await startDemo(page);
+  const from = (await railChip(page, "Ravi").boundingBox())!;
+  const to = (await cell(page, "Tue", "Evening").boundingBox())!;
+  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+  const end = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
+  // Real touch events through the DevTools protocol: touchstart, hold past the 160ms delay, move, release.
+  const cdp = await context.newCDPSession(page);
+  const touch = (type: string, point?: { x: number; y: number }) =>
+    cdp.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints: point ? [{ x: point.x, y: point.y }] : [] });
+  await touch("touchStart", start);
+  await page.waitForTimeout(350);
+  for (let i = 1; i <= 12; i++) {
+    await touch("touchMove", { x: start.x + ((end.x - start.x) * i) / 12, y: start.y + ((end.y - start.y) * i) / 12 });
+    await page.waitForTimeout(20);
+  }
+  await expect(page.locator(".chip-lifted:visible")).toHaveText("Ravi");
+  await expect(cell(page, "Tue", "Evening")).toHaveAttribute("data-drop", "warn");
+  await touch("touchEnd");
+  await expect(cell(page, "Tue", "Evening").locator('[data-staff="Ravi"]')).toBeVisible();
+  await expect(page.getByTestId("conflicts").getByRole("button", { name: /Ravi, Tuesday/ })).toBeVisible();
+  await context.close();
+});

@@ -7,7 +7,7 @@ import { ownerOf } from "@/auth";
 import { BAD_INPUT, fail, SIGNED_OUT, type ActionResult } from "@/lib/result";
 import { applyOps, dateOf, LocalDate, OpSchema, weekStartOf } from "@/lib/rules";
 import { getBusiness, loadRulesInput, markEdited, toPg } from "@/server/data";
-import { db, schema } from "@/server/db";
+import { schema, transact } from "@/server/db";
 
 const Input = z.object({
   biz: z.string().min(1).max(64),
@@ -28,7 +28,7 @@ export async function applyBoardOps(raw: z.input<typeof Input>): Promise<ActionR
   const business = await getBusiness(biz);
   if (!business) return fail("This business no longer exists.");
 
-  const result = await db().transaction(async (tx): Promise<ActionResult> => {
+  const result = await transact(async (tx): Promise<ActionResult> => {
     // One writer at a time per business, so two tabs cannot interleave half a move.
     await tx.execute(sql`select id from businesses where id = ${business.id} for update`);
     const { input, staffRows } = await loadRulesInput(tx, business, weekStart);

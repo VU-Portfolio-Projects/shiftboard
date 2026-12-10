@@ -23,4 +23,32 @@ export function db(): Db {
   return cached;
 }
 
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+let localQueue: Promise<unknown> = Promise.resolve();
+let singleSession: boolean | undefined;
+
+/**
+ * Runs a transaction. In production this is a normal Postgres transaction and the row lock
+ * the actions take keeps two writers apart. The local Netlify dev database is PGlite, which
+ * has one session shared by every connection, so two transactions at once would interleave
+ * inside one BEGIN. Locally they are therefore run one after another.
+ */
+export function transact<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+  if (singleSession === undefined) {
+    try {
+      const host = new URL(getDatabase().connectionString).hostname;
+      singleSession = host === "localhost" || host === "127.0.0.1";
+    } catch {
+      singleSession = false;
+    }
+  }
+  if (!singleSession) return db().transaction(work);
+  const run = localQueue.then(
+    () => db().transaction(work),
+    () => db().transaction(work),
+  );
+  localQueue = run.catch(() => undefined);
+  return run;
+}
+
 export { schema };

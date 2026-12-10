@@ -7,7 +7,7 @@ import { ownerOf } from "@/auth";
 import { BAD_INPUT, fail, SIGNED_OUT, type ActionResult } from "@/lib/result";
 import { ClockTime, dateOf, evaluate, LocalDate, ShiftSchema, shiftTimes, weekStartOf } from "@/lib/rules";
 import { getBusiness, loadRulesInput, markEdited, toLocal, toPg } from "@/server/data";
-import { db, schema } from "@/server/db";
+import { schema, transact } from "@/server/db";
 
 const { shifts } = schema;
 
@@ -33,7 +33,7 @@ export async function saveShift(raw: z.input<typeof SaveInput>): Promise<ActionR
   const business = await getBusiness(biz);
   if (!business) return fail("This business no longer exists.");
 
-  const result = await db().transaction(async (tx): Promise<ActionResult> => {
+  const result = await transact(async (tx): Promise<ActionResult> => {
     const [row] = await tx.select().from(shifts).where(and(eq(shifts.id, shiftId), eq(shifts.businessId, business.id))).limit(1);
     if (!row) return fail("This shift no longer exists.");
     const day = dateOf(toLocal(row.startsAt));
@@ -74,7 +74,7 @@ export async function createShift(raw: z.input<typeof CreateInput>): Promise<Act
   const id = crypto.randomUUID();
   const next = ShiftSchema.safeParse({ id, label, role, required, ...shiftTimes(day, start, end) });
   if (!next.success) return fail(firstIssue(next.error));
-  await db().transaction(async (tx) => {
+  await transact(async (tx) => {
     await tx.insert(shifts).values({
       id,
       businessId: business.id,
@@ -99,7 +99,7 @@ export async function deleteShift(raw: z.input<typeof DeleteInput>): Promise<Act
   if (!(await ownerOf(biz))) return fail(SIGNED_OUT);
   const business = await getBusiness(biz);
   if (!business) return fail("This business no longer exists.");
-  const result = await db().transaction(async (tx): Promise<ActionResult> => {
+  const result = await transact(async (tx): Promise<ActionResult> => {
     const [row] = await tx.delete(shifts).where(and(eq(shifts.id, shiftId), eq(shifts.businessId, business.id))).returning({ startsAt: shifts.startsAt });
     if (!row) return fail("This shift was already deleted.");
     await markEdited(tx, business.id, weekStartOf(dateOf(toLocal(row.startsAt))));

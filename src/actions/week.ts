@@ -7,7 +7,7 @@ import { ownerOf } from "@/auth";
 import { BAD_INPUT, fail, scheduleTag, SIGNED_OUT, type ActionResult } from "@/lib/result";
 import { addDays, describeConflict, evaluate, fromMinutes, LocalDate, shiftTimes, toMinutes, weekStartOf } from "@/lib/rules";
 import { buildSnapshot, getBusiness, loadRulesInput, toLocal, toPg } from "@/server/data";
-import { db, schema } from "@/server/db";
+import { db, schema, transact } from "@/server/db";
 
 const { assignments, shifts, shiftTemplates, staff, weeks } = schema;
 
@@ -33,7 +33,7 @@ export async function publishWeek(raw: z.input<typeof PublishInput>): Promise<Pu
   const business = await getBusiness(biz);
   if (!business) return fail("This business no longer exists.");
 
-  const result = await db().transaction(async (tx): Promise<PublishResult> => {
+  const result = await transact(async (tx): Promise<PublishResult> => {
     await tx.execute(sql`select id from businesses where id = ${business.id} for update`);
     const { input } = await loadRulesInput(tx, business, weekStart);
     const conflicts = evaluate(input);
@@ -99,7 +99,7 @@ export async function copyLastWeek(raw: z.input<typeof WeekInput>): Promise<Acti
   const idMap = new Map(source.map((s) => [s.id, crypto.randomUUID()]));
   // People who have left are not copied: their slots come across as Open.
   const kept = sourceAssignments.filter((a) => active.has(a.staffId));
-  await db().transaction(async (tx) => {
+  await transact(async (tx) => {
     await tx.insert(shifts).values(
       source.map((s) => ({ id: idMap.get(s.id)!, businessId: business.id, label: s.label, role: s.role, required: s.required, sort: s.sort, startsAt: plusWeek(s.startsAt), endsAt: plusWeek(s.endsAt) })),
     );
@@ -124,7 +124,7 @@ export async function startFromTemplates(raw: z.input<typeof WeekInput>): Promis
   if (!(await weekIsEmpty(business.id, weekStart))) return fail("This week already has shifts.");
   const templates = await db().select().from(shiftTemplates).where(eq(shiftTemplates.businessId, business.id));
   if (templates.length === 0) return fail("There are no shift templates yet.");
-  await db().transaction(async (tx) => {
+  await transact(async (tx) => {
     await tx.insert(shifts).values(
       templates.map((t) => {
         const times = shiftTimes(addDays(weekStart, t.weekday), t.startTime, t.endTime);

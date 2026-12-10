@@ -8,7 +8,7 @@ import { todayLocal } from "@/lib/dates";
 import { BAD_INPUT, fail, scheduleTag, SIGNED_OUT, type ActionResult } from "@/lib/result";
 import { canAssign, dateOf, weekStartOf } from "@/lib/rules";
 import { buildSnapshot, getBusiness, loadRulesInput, markEdited, toLocal } from "@/server/data";
-import { db, schema } from "@/server/db";
+import { db, schema, transact } from "@/server/db";
 
 const { assignments, shifts, staff, swaps, weeks } = schema;
 
@@ -58,7 +58,7 @@ export async function resolveSwap(raw: z.input<typeof ResolveInput>): Promise<Ac
   const business = await getBusiness(biz);
   if (!business) return fail("This business no longer exists.");
 
-  const result = await db().transaction(async (tx): Promise<ActionResult> => {
+  const result = await transact(async (tx): Promise<ActionResult> => {
     await tx.execute(sql`select id from businesses where id = ${business.id} for update`);
     const [swap] = await tx.select().from(swaps).where(and(eq(swaps.id, swapId), eq(swaps.businessId, business.id))).limit(1);
     if (!swap || swap.status !== "asked") return fail("This request was already answered.");

@@ -14,6 +14,12 @@ Press **Try the demo**. No signup: one click signs you in as the demo owner and 
 4. Press **Ctrl/Cmd+K** and type `assign Sunitha thu morning`. Enter. Gap filled, checks all clear.
 5. Press **Publish**, then open a staff link on a phone. No login.
 
+![Dragging Ravi onto Tuesday evening: valid cells glow, cells he is already on grey out, and a hint names the rule the drop would break](docs/board-dragging.png)
+
+| Conflict listed, dark theme | Cmd+K | Staff link and phone editor |
+|---|---|---|
+| ![The rest-gap conflict in the checks list](docs/board-conflict-dark.png) | ![The command palette previewing an assignment](docs/palette.png) | ![A staff member's schedule on a phone](docs/staff-link-phone.png) ![The day agenda's bottom sheet](docs/agenda-sheet-phone.png) |
+
 Worth trying after that: do step 2 with the keyboard only (Tab to Ravi, Space, arrow keys, Space); drag the bottom edge of a shift to change its hours; narrow the window below 700px; open a shift, copy its URL and load it in a new tab.
 
 ## The problem
@@ -119,6 +125,14 @@ pnpm test:e2e     # Playwright; starts `netlify dev` if it is not running
 E2E_BASE_URL=https://shiftboard-roster.netlify.app pnpm test:e2e   # same tests against the live site
 ```
 
-Deploy: `netlify deploy --build --prod`. Migrations in `netlify/database/migrations` are applied on deploy. On Windows the production build uses webpack (`next build --webpack`), because the Turbopack build creates symlinks the Netlify adapter cannot copy without admin rights.
+Deploy: stop `netlify dev`, then `netlify deploy --build --prod`. Migrations in `netlify/database/migrations` are applied on deploy.
+
+Three things in the setup exist because deploys are made from a Windows laptop:
+
+- The production build uses webpack (`next build --webpack`): the Turbopack build creates symlinks the Netlify adapter cannot copy without admin rights.
+- Tailwind runs through PostCSS (`postcss.config.mjs`), so dev (Turbopack) and the webpack build share one CSS pipeline.
+- `@netlify/plugin-nextjs` is pinned and patched (`patches/`) so it can bundle `proxy.ts` from Windows paths.
+
+The local Netlify database is PGlite with a single shared session, so `transact()` in `src/server/db.ts` runs local transactions one at a time. Production is real Postgres with a row lock per business.
 
 Names, staff and shifts in the demo are sample data.

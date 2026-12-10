@@ -3,3 +3,5 @@ allowBuilds:
   sharp: true
   unrs-resolver: false
   esbuild: true
+patchedDependencies:
+  '@netlify/plugin-nextjs@5.16.11': patches/@netlify__plugin-nextjs@5.16.11.patch

@@ -309,11 +309,21 @@ export function Board({ data, today }: { data: BoardData; today: string }) {
           <span className="sm:hidden">Links</span>
         </button>
         <ThemeToggle />
-        <form action={signOutAction} className="max-sm:ml-auto">
-          <button type="submit" className="btn btn-quiet max-sm:px-1.5">
-            Sign out
-          </button>
-        </form>
+        <button
+          type="button"
+          className="btn btn-quiet max-sm:ml-auto max-sm:px-1.5"
+          disabled={working}
+          onClick={() =>
+            startWork(async () => {
+              await signOutAction();
+              // A full page load on purpose: it drops every cached and preserved owner page.
+              // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+              window.location.assign("/");
+            })
+          }
+        >
+          Sign out
+        </button>
       </header>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-line py-2">

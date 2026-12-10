@@ -35,6 +35,7 @@ export async function signInWithPassword(_previous: SignInState, formData: FormD
   return { error: null, email };
 }
 
+/** Clears the session cookie. The client then does a full page load of "/", which also drops cached owner pages. */
 export async function signOutAction(): Promise<void> {
-  await signOut({ redirectTo: "/" });
+  await signOut({ redirect: false });
 }

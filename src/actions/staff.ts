@@ -9,7 +9,7 @@ import { todayLocal } from "@/lib/dates";
 import { BAD_INPUT, fail, scheduleTag, SIGNED_OUT, type ActionResult } from "@/lib/result";
 import { dateOf, weekStartOf } from "@/lib/rules";
 import { getBusiness, markEdited, toLocal, toPg } from "@/server/data";
-import { db, schema } from "@/server/db";
+import { db, schema, transact } from "@/server/db";
 
 const { assignments, shifts, staff } = schema;
 
@@ -53,7 +53,7 @@ export async function removeStaff(raw: z.input<typeof RemoveInput>): Promise<Act
   const business = await getBusiness(biz);
   if (!business) return fail("This business no longer exists.");
 
-  const result = await db().transaction(async (tx): Promise<ActionResult<{ opened: number }>> => {
+  const result = await transact(async (tx): Promise<ActionResult<{ opened: number }>> => {
     const [person] = await tx.select().from(staff).where(and(eq(staff.id, staffId), eq(staff.businessId, business.id))).limit(1);
     if (!person || person.removedAt) return fail("That person was already removed.");
     const future = await tx

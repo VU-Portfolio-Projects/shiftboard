@@ -10,8 +10,8 @@ declare module "next-auth" {
 }
 
 /**
- * The part of the Auth.js setup that has no database imports, so proxy.ts can load it
- * on any runtime. The session is a signed, http-only JWT cookie holding the owner's business.
+ * Session settings and callbacks, kept free of database imports.
+ * The session is an encrypted, http-only JWT cookie holding the owner's business.
  */
 export const authConfig = {
   pages: { signIn: "/signin" },

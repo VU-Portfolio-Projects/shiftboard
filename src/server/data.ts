@@ -5,7 +5,7 @@ import type { PublishedShift, WeekSnapshot } from "../../db/schema";
 import { TEMPLATE_SLUG, TEMPLATE_WEEK_0 } from "../../db/seed-data";
 import { currentWeekStart } from "@/lib/dates";
 import { addDays, fromMinutes, toMinutes, type RulesInput } from "@/lib/rules";
-import { db, schema, type Db } from "./db";
+import { db, schema, transact, type Db } from "./db";
 
 const { assignments, businesses, shiftTemplates, shifts, staff, swaps, weeks } = schema;
 
@@ -224,7 +224,7 @@ export async function cloneDemoBusiness(): Promise<{ id: string; slug: string }>
   const staffMap = new Map(staffRows.map((s) => [s.id, crypto.randomUUID()]));
   const shiftMap = new Map(shiftRows.map((s) => [s.id, crypto.randomUUID()]));
 
-  return d.transaction(async (tx) => {
+  return transact(async (tx) => {
     const [created] = await tx
       .insert(businesses)
       .values({ slug, name: template.name, restHours: template.restHours, weekStarts: template.weekStarts })

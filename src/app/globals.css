@@ -6,34 +6,97 @@
   Red is only ever a problem. Light and dark are designed separately below.
 */
 :root {
-  color-scheme: light dark;
-  --paper: light-dark(#f7f5ee, #111726);
-  --surface: light-dark(#ffffff, #1a2338);
-  --surface-2: light-dark(#efede4, #222c46);
-  --ink: light-dark(#1f2a44, #eef1f8);
-  --ink-2: light-dark(#56607a, #a6b0c8);
-  --line: light-dark(#d8d6cb, #323d5c);
-  --line-strong: light-dark(#1f2a44, #8490ad);
-  --mark: #ffd23f;
-  --mark-soft: light-dark(#fff3bf, #4a3f12);
-  --mark-ink: #1f2a44;
-  --chip: light-dark(#e9edf7, #2b385a);
-  --chip-ink: light-dark(#1f2a44, #eef1f8);
-  --bad: light-dark(#c22f24, #ff7a6c);
-  --bad-soft: light-dark(#fde3e0, #47201d);
-  --warn: light-dark(#a86a00, #f0b429);
-  --warn-soft: light-dark(#fdf0d0, #44340d);
-  --ok: light-dark(#1d7a46, #5fd18f);
-  --ok-soft: light-dark(#dff3e7, #173626);
-  --focus: light-dark(#1f2a44, #ffd23f);
-  --shadow-lift: 0 10px 24px light-dark(rgb(31 42 68 / 0.28), rgb(0 0 0 / 0.6));
-  --radius: 6px;
-}
-:root[data-theme="light"] {
   color-scheme: light;
+  --mark: #ffd23f;
+  --mark-ink: #1f2a44;
+  --radius: 6px;
+  --paper: #f7f5ee;
+  --surface: #ffffff;
+  --surface-2: #efede4;
+  --ink: #1f2a44;
+  --ink-2: #56607a;
+  --line: #d8d6cb;
+  --line-strong: #1f2a44;
+  --mark-soft: #fff3bf;
+  --chip: #e9edf7;
+  --chip-ink: #1f2a44;
+  --bad: #c22f24;
+  --bad-soft: #fde3e0;
+  --warn: #a86a00;
+  --warn-soft: #fdf0d0;
+  --ok: #1d7a46;
+  --ok-soft: #dff3e7;
+  --focus: #1f2a44;
+  --shadow-lift: 0 10px 24px rgb(31 42 68 / 0.28);
+  --mark-edge: #1f2a44;
+  --mark-shadow: #1f2a44;
+  --draft-ink: #6b5200;
+  --backdrop: rgb(31 42 68 / 0.45);
+  --toast-bg: #1f2a44;
+  --toast-ink: #ffffff;
+  --toast-action: #ffd23f;
+  --on-bad: #ffffff;
+}
+/* Dark is its own palette, not an inversion: deep graphite paper, lifted surfaces, the same yellow. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #111726;
+    --surface: #1a2338;
+    --surface-2: #222c46;
+    --ink: #eef1f8;
+    --ink-2: #a6b0c8;
+    --line: #323d5c;
+    --line-strong: #8490ad;
+    --mark-soft: #4a3f12;
+    --chip: #2b385a;
+    --chip-ink: #eef1f8;
+    --bad: #ff7a6c;
+    --bad-soft: #47201d;
+    --warn: #f0b429;
+    --warn-soft: #44340d;
+    --ok: #5fd18f;
+    --ok-soft: #173626;
+    --focus: #ffd23f;
+    --shadow-lift: 0 10px 24px rgb(0 0 0 / 0.6);
+    --mark-edge: #ffd23f;
+    --mark-shadow: rgb(0 0 0 / 0.5);
+    --draft-ink: #ffd23f;
+    --backdrop: rgb(0 0 0 / 0.6);
+    --toast-bg: #eef1f8;
+    --toast-ink: #1f2a44;
+    --toast-action: #1f2a44;
+    --on-bad: #1b0d0b;
+  }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --paper: #111726;
+  --surface: #1a2338;
+  --surface-2: #222c46;
+  --ink: #eef1f8;
+  --ink-2: #a6b0c8;
+  --line: #323d5c;
+  --line-strong: #8490ad;
+  --mark-soft: #4a3f12;
+  --chip: #2b385a;
+  --chip-ink: #eef1f8;
+  --bad: #ff7a6c;
+  --bad-soft: #47201d;
+  --warn: #f0b429;
+  --warn-soft: #44340d;
+  --ok: #5fd18f;
+  --ok-soft: #173626;
+  --focus: #ffd23f;
+  --shadow-lift: 0 10px 24px rgb(0 0 0 / 0.6);
+  --mark-edge: #ffd23f;
+  --mark-shadow: rgb(0 0 0 / 0.5);
+  --draft-ink: #ffd23f;
+  --backdrop: rgb(0 0 0 / 0.6);
+  --toast-bg: #eef1f8;
+  --toast-ink: #1f2a44;
+  --toast-action: #1f2a44;
+  --on-bad: #1b0d0b;
 }
 
 @theme inline {
@@ -162,8 +225,8 @@ button:disabled {
 .btn-mark {
   background: var(--mark);
   color: var(--mark-ink);
-  border-color: light-dark(#1f2a44, #ffd23f);
-  box-shadow: 2px 2px 0 light-dark(#1f2a44, rgb(0 0 0 / 0.5));
+  border-color: var(--mark-edge);
+  box-shadow: 2px 2px 0 var(--mark-shadow);
 }
 .btn-mark:hover:not(:disabled) {
   background: #ffdb62;
@@ -248,7 +311,7 @@ button:disabled {
 }
 .badge-draft {
   background: var(--mark-soft);
-  color: light-dark(#6b5200, #ffd23f);
+  color: var(--draft-ink);
   border-color: transparent;
 }
 
@@ -577,7 +640,7 @@ dialog {
   color: var(--ink);
 }
 dialog::backdrop {
-  background: light-dark(rgb(31 42 68 / 0.45), rgb(0 0 0 / 0.6));
+  background: var(--backdrop);
 }
 .dialog {
   margin: auto;
@@ -642,15 +705,15 @@ dialog::backdrop {
   gap: 12px;
   padding: 9px 10px 9px 14px;
   border-radius: 8px;
-  background: light-dark(#1f2a44, #eef1f8);
-  color: light-dark(#ffffff, #1f2a44);
+  background: var(--toast-bg);
+  color: var(--toast-ink);
   font-size: 13px;
   box-shadow: var(--shadow-lift);
   animation: pop 0.16s ease-out;
 }
 .toast[data-tone="error"] {
   background: var(--bad);
-  color: light-dark(#fff, #1b0d0b);
+  color: var(--on-bad);
 }
 .toast button {
   flex: none;
@@ -660,7 +723,7 @@ dialog::backdrop {
   font-weight: 700;
 }
 .toast .toast-undo {
-  color: light-dark(#ffd23f, #1f2a44);
+  color: var(--toast-action);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
