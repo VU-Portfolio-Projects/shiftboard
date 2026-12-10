@@ -1,9 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { createContext, use, useEffect, useId, useRef, useState, useTransition } from "react";
 import { deleteShift, saveShift } from "@/actions/shift";
 import { crossesMidnight, dayName, formatDate, formatRange, shiftTimes } from "@/lib/rules";
+
+/** The modal passes the id its aria-labelledby points at; a full page just uses its own. */
+const TitleId = createContext<string | undefined>(undefined);
 
 export type EditableShift = { id: string; label: string; role: string | null; required: number; startsAt: string; endsAt: string };
 
@@ -27,6 +30,7 @@ export function ShiftEditor({
   mode: "modal" | "page";
 }) {
   const router = useRouter();
+  const titleId = use(TitleId);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -60,7 +64,7 @@ export function ShiftEditor({
       }
     >
       <div className="grid gap-0.5">
-        <h1 id="shift-title" className="text-lg font-bold tracking-tight">
+        <h1 id={titleId} className="text-lg font-bold tracking-tight">
           {dayName(shift.startsAt)} {shift.label.toLowerCase()} shift
         </h1>
         <p className="mono text-[13px] text-ink-2">
@@ -169,21 +173,30 @@ export function ShiftEditor({
 export function RouteModal({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  // Next.js keeps a route you navigate away from mounted but hidden, and runs effect cleanups.
+  // A hidden <dialog> that is still modal would leave the board inert, so close it on the way
+  // out and open it again if this same route is shown again.
   useEffect(() => {
     const el = ref.current;
-    if (el && !el.open) el.showModal();
+    if (!el) return;
+    if (!el.open) el.showModal();
+    return () => {
+      if (el.open) el.close();
+    };
   }, []);
   return (
     <dialog
       ref={ref}
       className="dialog"
-      aria-labelledby="shift-title"
-      onClose={() => router.back()}
+      aria-labelledby={titleId}
+      // Escape (or Android back) fires cancel. Navigation closes it without an event we act on.
+      onCancel={() => router.back()}
       onClick={(event) => {
-        if (event.target === ref.current) ref.current?.close();
+        if (event.target === ref.current) router.back();
       }}
     >
-      {children}
+      <TitleId value={titleId}>{children}</TitleId>
     </dialog>
   );
 }

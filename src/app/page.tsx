@@ -6,7 +6,7 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const COVER = ["ok", "warn", "ok", "short", "ok", "ok"];
 const ROWS: { label: string; time: string; cells: { name: string; kind?: "bad" | "open" | "lift" }[] }[] = [
   { label: "Morning", time: "7am–3pm", cells: [{ name: "Ravi" }, { name: "Anil" }, { name: "Ravi" }, { name: "Open", kind: "open" }, { name: "Sunitha" }, { name: "Farhan" }] },
-  { label: "Evening", time: "3pm–11pm", cells: [{ name: "Lakshmi" }, { name: "Ravi", kind: "bad" }, { name: "Meena" }, { name: "Lakshmi" }, { name: "Kiran", kind: "lift" }, { name: "Sunitha" }] },
+  { label: "Evening", time: "3pm–11pm", cells: [{ name: "Lakshmi" }, { name: "Ravi", kind: "bad" }, { name: "Kiran", kind: "lift" }, { name: "Lakshmi" }, { name: "Meena" }, { name: "Sunitha" }] },
 ];
 
 const POINTS = [
@@ -57,10 +57,10 @@ export default function Home() {
               <b>Sri Balaji Pharmacy · week of 14 Dec</b>
               <span className="badge badge-draft">Draft</span>
             </div>
-            <div className="grid grid-cols-[3.6rem_repeat(6,minmax(0,1fr))] gap-1 text-[11px]">
+            <div className="grid grid-cols-[3.6rem_repeat(4,minmax(0,1fr))] gap-1 text-[11px] sm:grid-cols-[3.6rem_repeat(6,minmax(0,1fr))]">
               <span />
               {DAYS.map((d, i) => (
-                <div key={d} className="day-head !px-1" data-today={i === 1}>
+                <div key={d} className={`day-head !px-1 ${i > 3 ? "max-sm:hidden" : ""}`} data-today={i === 1}>
                   <span className="font-bold">{d}</span>
                   <div className="cover" data-level={COVER[i]} />
                 </div>
@@ -72,7 +72,7 @@ export default function Home() {
                     <span className="mono text-[9.5px] text-ink-2">{row.time}</span>
                   </div>
                   {row.cells.map((cell, i) => (
-                    <div key={i} className="cell !min-h-0 !p-1">
+                    <div key={i} className={`cell !min-h-0 !p-1 ${i > 3 ? "max-sm:hidden" : ""}`}>
                       {cell.kind === "open" ? (
                         <div className="slot-open !px-1 !text-[10.5px]">Open</div>
                       ) : (

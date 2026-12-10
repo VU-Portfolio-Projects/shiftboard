@@ -735,3 +735,8 @@ dialog::backdrop {
   color: #ffffff;
   border-color: #1f2a44;
 }
+
+/* The palette's text field is the only thing focused; its caret is the indicator. */
+.palette input:focus-visible {
+  outline: none;
+}

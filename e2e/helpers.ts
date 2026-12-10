@@ -17,7 +17,11 @@ export async function startDemo(page: Page) {
   await expect(page.getByRole("heading", { name: "Sri Balaji Pharmacy" })).toBeVisible();
 }
 
-export const cell = (page: Page, day: string, label: string) => page.getByTestId(`cell-${day}-${label}`);
+/**
+ * Next.js keeps earlier routes mounted but hidden, so after moving between weeks there can be
+ * two boards in the DOM. Tests only ever mean the one on screen.
+ */
+export const cell = (page: Page, day: string, label: string) => page.getByTestId(`cell-${day}-${label}`).filter({ visible: true });
 export const railChip = (page: Page, name: string) => page.getByTestId(`rail-${name}`);
 
 /** A real pointer drag: press, move in steps so dnd-kit sees the movement, release. */

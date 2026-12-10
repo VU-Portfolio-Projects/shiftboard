@@ -283,17 +283,18 @@ export function Board({ data, today }: { data: BoardData; today: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-3 px-2.5 pb-28 pt-2.5 sm:px-4">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-3">
         <Logo />
         <span className="hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
-        <h1 className="mr-auto text-[15px] font-bold">{data.business.name}</h1>
-        <span className="mono text-[11px] text-ink-2" aria-live="polite" data-testid="save-state">
+        <h1 className="text-[15px] font-bold">{data.business.name}</h1>
+        <span className="mono ml-auto text-[11px] text-ink-2 max-sm:basis-12 max-sm:text-right" aria-live="polite" data-testid="save-state">
           {api.saving ? "saving…" : "saved"}
         </span>
+        <span className="basis-full sm:hidden" aria-hidden="true" />
         <button type="button" className="btn" onClick={() => setPaletteOpen(true)} aria-keyshortcuts="Control+K Meta+K">
           <span className="hidden sm:inline">Assign by typing</span>
-          <span className="sm:hidden">Type</span>
-          <span className="kbd">⌘K</span>
+          <span className="sm:hidden">Assign</span>
+          <span className="kbd max-sm:hidden">⌘K</span>
         </button>
         <div className="flex">
           <button type="button" className="btn btn-icon rounded-r-none" onClick={api.undo} disabled={!api.canUndo} aria-label="Undo" title="Undo (Ctrl/Cmd+Z)" aria-keyshortcuts="Control+Z Meta+Z">
@@ -303,12 +304,13 @@ export function Board({ data, today }: { data: BoardData; today: string }) {
             ↷
           </button>
         </div>
-        <button type="button" className="btn" onClick={() => setLinksOpen(true)}>
-          Staff links
+        <button type="button" className="btn" onClick={() => setLinksOpen(true)} aria-label="Staff links">
+          <span className="max-sm:hidden">Staff links</span>
+          <span className="sm:hidden">Links</span>
         </button>
         <ThemeToggle />
-        <form action={signOutAction}>
-          <button type="submit" className="btn btn-quiet">
+        <form action={signOutAction} className="max-sm:ml-auto">
+          <button type="submit" className="btn btn-quiet max-sm:px-1.5">
             Sign out
           </button>
         </form>
